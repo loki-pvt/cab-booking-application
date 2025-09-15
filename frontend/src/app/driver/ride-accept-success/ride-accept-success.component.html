@@ -1,0 +1,15 @@
+<div class="container text-center mt-5" style="max-width:600px;">
+  <h2 class="text-success">✅ Ride Accepted Successfully!</h2>
+  <p class="mt-3">You have successfully accepted the ride request.</p>
+
+  <div class="card mt-4 text-start p-3" *ngIf="ride">
+    <h5>Ride Details:</h5>
+    <p><strong>Customer Name:</strong> {{ ride.customerName }}</p>
+    <p><strong>Phone:</strong> {{ ride.customerPhone }}</p>
+    <p><strong>Pickup:</strong> {{ ride.pickupLocation }}</p>
+    <p><strong>Drop:</strong> {{ ride.dropLocation }}</p>
+    <p><strong>Fare:</strong> ₹{{ ride.totalFare }}</p>
+  </div>
+
+  <a routerLink="/driver/assigned-rides" class="btn btn-primary mt-4">Go to Assigned Rides</a>
+</div>

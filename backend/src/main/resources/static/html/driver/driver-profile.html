@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Driver Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .profile-container {
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-3 d-flex justify-content-end">
+    <a href="/html/driver/driver-dashboard.html" class="btn btn-secondary">Return to Dashboard</a>
+</div>
+
+<div class="container profile-container">
+    <h2 class="mb-4 text-center">Driver Profile</h2>
+    <div class="card">
+        <div class="card-body">
+            <div class="text-center mb-3">
+                <img id="driverPhoto" src="" alt="Profile Picture" class="img-thumbnail" style="max-width: 150px;">
+            </div>
+            <table class="table table-bordered">
+                <tbody>
+                    <tr><th>Name</th><td id="driverName"></td></tr>
+                    <tr><th>Email</th><td id="driverEmail"></td></tr>
+                    <tr><th>Phone</th><td id="driverPhone"></td></tr>
+                    <tr><th>Vehicle Type</th><td id="driverVehicle"></td></tr>
+                    <tr><th>City</th><td id="driverCity"></td></tr>
+                    <tr><th>State</th><td id="driverState"></td></tr>
+                    <tr><th>Pincode</th><td id="driverPincode"></td></tr>
+                    <tr>
+                        <th>License File</th>
+                        <td><a id="licenseLink" href="#" target="_blank">View</a></td>
+                    </tr>
+                    <tr>
+                        <th>Vehicle Document</th>
+                        <td><a id="vehicleLink" href="#" target="_blank">View</a></td>
+                    </tr>
+                    <tr>
+                        <th>ID Proof</th>
+                        <td><a id="idProofLink" href="#" target="_blank">View</a></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="text-center">
+                <a href="edit-driver-profile.html" class="btn btn-primary">Edit Your Details</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const driver = JSON.parse(localStorage.getItem("driver"));
+
+        if (!driver || !driver.id) {
+            alert("Please login first.");
+            window.location.href = "/html/driver/driver-login.html";
+            return;
+        }
+
+        fetch(`/drivers/${driver.id}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("driverName").innerText = data.name;
+                document.getElementById("driverEmail").innerText = data.email;
+                document.getElementById("driverPhone").innerText = data.phone;
+                document.getElementById("driverVehicle").innerText = data.vehicleType;
+                document.getElementById("driverCity").innerText = data.city || "-";
+                document.getElementById("driverState").innerText = data.state || "-";
+                document.getElementById("driverPincode").innerText = data.pincode || "-";
+
+                // Profile Picture
+                const photo = document.getElementById("driverPhoto");
+                if (data.profilePicture) {
+                    photo.src = `/uploads/${data.profilePicture}`;
+                } else {
+                    photo.style.display = "none";
+                }
+
+                // Document Links
+                const licenseLink = document.getElementById("licenseLink");
+                const vehicleLink = document.getElementById("vehicleLink");
+                const idProofLink = document.getElementById("idProofLink");
+
+                licenseLink.href = data.licenseFilePath ? `/uploads/${data.licenseFilePath}` : "#";
+                vehicleLink.href = data.vehicleNumberFilePath ? `/uploads/${data.vehicleNumberFilePath}` : "#";
+                idProofLink.href = data.idProofFilePath ? `/uploads/${data.idProofFilePath}` : "#";
+            })
+            .catch(err => {
+                console.error("Error fetching profile:", err);
+                alert("Failed to load profile data.");
+            });
+    });
+</script>
+
+
+</body>
+</html>

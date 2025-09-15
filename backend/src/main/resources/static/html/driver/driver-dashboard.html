@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Driver Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <script>
+        const driver = JSON.parse(localStorage.getItem("driver"));
+        if (!driver || !driver.email) {
+            alert("Driver not logged in");
+            window.location.href = "/html/driver/driver-login.html";
+        }
+
+        window.onload = () => {
+            const savedLocation = JSON.parse(localStorage.getItem("driverLocation"));
+            if (savedLocation) {
+                let displayText = "";
+
+                if (savedLocation.address) {
+                    // Manual entry with full address
+                    displayText = `${savedLocation.address}, ${savedLocation.city}, ${savedLocation.state} - ${savedLocation.pincode}`;
+                } else if (savedLocation.city && savedLocation.state && savedLocation.pincode) {
+                    // Auto-detected location
+                    displayText = `${savedLocation.city}, ${savedLocation.state} - ${savedLocation.pincode}`;
+                }
+
+                if (displayText) {
+                    document.getElementById("locationDisplay").innerText = displayText;
+                }
+            }
+        };
+
+        function logout() {
+            localStorage.clear();
+            alert("Logged out successfully");
+            window.location.href = "/html/index.html";
+        }
+
+        function detectLocationAutomatically() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, showError, { enableHighAccuracy: true });
+            } else {
+                document.getElementById("locationDisplay").innerText = "Geolocation not supported by browser.";
+            }
+        }
+
+        function showPosition(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            const apiKey = '4cca5ca8d8b6498d9d088c9825365a28';
+
+            const apiURL = `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${apiKey}`;
+
+            fetch(apiURL)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.results && data.results.length > 0) {
+                        const components = data.results[0].components;
+                        const city = components.city || components.town || components.village || "";
+                        const state = components.state || "";
+                        const pincode = components.postcode || "";
+
+                        const address = data.results[0].formatted;
+                        document.getElementById("locationDisplay").innerText = address;
+
+                        // Save in localStorage
+                        localStorage.setItem("driverLocation", JSON.stringify({ city, state, pincode }));
+
+                        // Send to backend
+                        updateDriverLocation(city, state, pincode);
+                    } else {
+                        document.getElementById("locationDisplay").innerText = "Unable to detect address.";
+                    }
+                })
+                .catch(error => {
+                    console.error(error);
+                    document.getElementById("locationDisplay").innerText = "Error fetching location.";
+                });
+        }
+
+        function updateDriverLocation(city, state, pincode) {
+            fetch(`http://localhost:8080/drivers/${driver.id}/location`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ city, state, pincode })
+            })
+                .then(response => {
+                    if (response.ok) {
+                        console.log("Driver location updated successfully");
+                    } else {
+                        console.error("Failed to update driver location");
+                    }
+                })
+                .catch(error => console.error("Error updating driver location:", error));
+        }
+
+        function showError(error) {
+            let message = "";
+            switch (error.code) {
+                case error.PERMISSION_DENIED:
+                    message = "User denied the request for Geolocation.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    message = "Location information is unavailable.";
+                    break;
+                case error.TIMEOUT:
+                    message = "The request to get user location timed out.";
+                    break;
+                case error.UNKNOWN_ERROR:
+                    message = "An unknown error occurred.";
+                    break;
+            }
+            document.getElementById("locationDisplay").innerText = message;
+        }
+    </script>
+
+</head>
+
+<body>
+<div class="container mt-3 d-flex justify-content-end">
+    <button class="btn btn-danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="container mt-3">
+    <h2>Welcome, Driver!</h2>
+    <p><strong>Your Current Location:</strong></p>
+    <p id="locationDisplay" class="text-primary">Click a button below to set location</p>
+
+    <!-- Buttons -->
+    <div class="mb-3">
+        <button class="btn btn-outline-primary" onclick="detectLocationAutomatically()">Detect Location Automatically</button>
+        <a href="enter-location.html" class="btn btn-outline-secondary ms-2">Enter Location Manually</a>
+    </div>
+
+    <!-- Navigation -->
+    <a href="customer-requests.html" class="btn btn-secondary mt-3">Check Customer Requests</a>
+    <a href="assigned-rides.html" class="btn btn-primary mt-3">View Assigned Rides</a>
+    <a href="previous-rides.html" class="btn btn-dark mt-3">Previous Rides</a>
+    <a href="earnings.html" class="btn btn-success mt-3">Earnings</a>
+    <a href="driver-profile.html" class="btn btn-info mt-3">Profile</a>
+    <a href="update-status.html" class="btn btn-warning mt-3">Update Status</a>
+</div>
+</body>
+</html>

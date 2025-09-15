@@ -1,0 +1,84 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Driver Management</h2>
+    <button class="btn btn-outline-light btn-sm" routerLink="/admin-dashboard">
+      Back to Dashboard
+    </button>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+      
+      <!-- Search Bar -->
+      <div class="row mb-4">
+        <div class="col-6">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search driver by email..."
+            [(ngModel)]="searchEmail"
+            (input)="filterDrivers()"
+          />
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div *ngIf="loading" class="alert alert-info">Loading drivers...</div>
+      <div *ngIf="errorMsg" class="alert alert-danger">{{ errorMsg }}</div>
+
+      <!-- Table -->
+      <table
+        class="table table-bordered align-middle"
+        *ngIf="!loading && filteredDrivers.length > 0"
+      >
+        <thead class="table-light">
+          <tr>
+            <th>Driver ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Vehicle</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let driver of filteredDrivers">
+            <td>{{ driver.id }}</td>
+            <td>{{ driver.name }}</td>
+            <td>{{ driver.email }}</td>
+            <td>{{ driver.phone }}</td>
+            <td>{{ driver.vehicleType }}</td>
+            <td class="text-center">
+              <button
+                class="btn btn-info btn-sm me-2"
+                (click)="viewDriver(driver.email)"
+              >
+                View
+              </button>
+              <button
+                class="btn btn-danger btn-sm"
+                (click)="deleteDriver(driver.id)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- No Results -->
+      <div
+        *ngIf="!loading && filteredDrivers.length === 0 && !errorMsg"
+        class="alert alert-info"
+      >
+        No drivers found.
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

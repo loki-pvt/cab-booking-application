@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Drivers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-3 d-flex justify-content-end">
+    <a href="/html/admin/admin-dashboard.html" class="btn btn-secondary">Return to Dashboard</a>
+</div>
+<div class="container mt-5">
+    <h2>Driver Management</h2>
+
+    <!-- Driver Table -->
+    <table class="table table-bordered mt-4">
+        <thead>
+        <tr>
+            <th>Driver ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Vehicle</th>
+            <th>License Number</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody id="driverTableBody">
+        <!-- Populated dynamically -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    const tableBody = document.getElementById("driverTableBody");
+
+    function loadDrivers() {
+        fetch("/api/admin/drivers")
+            .then(res => res.json())
+            .then(drivers => {
+                tableBody.innerHTML = "";
+                drivers.forEach(driver => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${driver.id}</td>
+                        <td>${driver.name}</td>
+                        <td>${driver.email}</td>
+                        <td>${driver.phone}</td>
+                        <td>${driver.vehicleType}</td>
+                        <td>${driver.licenseNumber}</td>
+                        <td>
+                            <button class="btn btn-info btn-sm me-1" onclick="viewDriver('${driver.email}')">View</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteDriver(${driver.id})">Delete</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            });
+    }
+
+    function viewDriver(email) {
+        window.location.href = `/html/admin/view-driver.html?email=${encodeURIComponent(email)}`;
+    }
+
+    function deleteDriver(id) {
+        if (confirm("Are you sure you want to delete this driver?")) {
+            fetch(`/api/admin/drivers/${id}`, {
+                method: "DELETE"
+            }).then(res => {
+                if (res.ok) {
+                    alert("Driver deleted.");
+                    loadDrivers();
+                } else {
+                    alert("Failed to delete driver.");
+                }
+            });
+        }
+    }
+
+    loadDrivers();
+</script>
+</body>
+</html>

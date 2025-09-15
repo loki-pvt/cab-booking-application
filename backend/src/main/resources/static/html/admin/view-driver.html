@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Driver Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">Driver Details</h2>
+
+    <table class="table table-bordered">
+        <tbody id="driverDetails">
+        </tbody>
+    </table>
+
+    <a href="/html/admin/manage-drivers.html" class="btn btn-secondary mt-3">Back to Manage Drivers</a>
+</div>
+
+<script>
+    function getQueryParam(key) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(key);
+    }
+
+    const driverEmail = getQueryParam("email");
+
+    function loadDriverDetails(email) {
+        fetch(`/api/admin/drivers/email/${email}`)
+                .then(res => {
+                if (!res.ok) throw new Error("Driver not found");
+                return res.json();
+            })
+            .then(driver => {
+                const tbody = document.getElementById("driverDetails");
+                tbody.innerHTML = `
+                    <tr><th>ID</th><td>${driver.id}</td></tr>
+                    <tr><th>Name</th><td>${driver.name}</td></tr>
+                    <tr><th>Email</th><td>${driver.email}</td></tr>
+                    <tr><th>Phone</th><td>${driver.phone || '-'}</td></tr>
+                    <tr><th>Vehicle Type</th><td>${driver.vehicleType || '-'}</td></tr>
+                    <tr><th>License Number</th><td>${driver.licenseNumber || '-'}</td></tr>
+                    <tr><th>Status</th><td>${driver.status || '-'}</td></tr>
+                `;
+            })
+            .catch(err => {
+                document.getElementById("driverDetails").innerHTML =
+                    `<tr><td colspan="2" class="text-danger">Error: ${err.message}</td></tr>`;
+            });
+    }
+
+    if (driverEmail) {
+        loadDriverDetails(driverEmail);
+    } else {
+        document.getElementById("driverDetails").innerHTML =
+            `<tr><td colspan="2" class="text-danger">No email provided in URL.</td></tr>`;
+    }
+</script>
+</body>
+</html>

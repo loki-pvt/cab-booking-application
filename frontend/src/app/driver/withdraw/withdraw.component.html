@@ -1,0 +1,53 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Withdraw</h2>
+    <a routerLink="/driver-dashboard" class="btn btn-outline-light btn-sm">Dashboard</a>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow p-4 mx-auto" style="max-width: 500px; border-radius: 12px;">
+    <h3 class="text-center mb-4">Withdraw Your Earnings</h3>
+
+    <form (ngSubmit)="onSubmit()" #withdrawForm="ngForm" novalidate>
+      <div class="mb-3">
+        <label for="upiId" class="form-label">UPI ID</label>
+        <input
+          type="text"
+          id="upiId"
+          name="upiId"
+          class="form-control"
+          [(ngModel)]="upiId"
+          placeholder="example@upi"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label for="amount" class="form-label">Amount (₹)</label>
+        <input
+          type="number"
+          id="amount"
+          name="amount"
+          class="form-control"
+          [(ngModel)]="amount"
+          placeholder="100"
+          min="1"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-success w-100"
+        [disabled]="withdrawForm.invalid"
+      >
+        Withdraw
+      </button>
+    </form>
+
+    <div id="message" class="text-center mt-3" [ngClass]="messageClass">
+      {{ message }}
+    </div>
+  </div>
+</main>

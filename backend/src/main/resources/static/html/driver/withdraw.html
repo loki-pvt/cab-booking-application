@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Withdraw Earnings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 500px;
+            margin-top: 80px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        #message {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3 class="text-center">Withdraw Your Earnings</h3>
+    <form id="withdrawForm">
+        <div class="mb-3">
+            <label for="upiId" class="form-label">UPI ID</label>
+            <input type="text" class="form-control" id="upiId" placeholder="example@upi" required>
+        </div>
+        <div class="mb-3">
+            <label for="amount" class="form-label">Amount (₹)</label>
+            <input type="number" class="form-control" id="amount" placeholder="100" min="1" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Withdraw</button>
+        <div id="message" class="text-center mt-3"></div>
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById("withdrawForm");
+    const message = document.getElementById("message");
+
+    // Check if driver is logged in
+    const driver = JSON.parse(localStorage.getItem("driver"));
+    if (!driver || !driver.email) {
+        alert("Please log in as driver first.");
+        window.location.href = "/html/driver/driver-login.html";
+    }
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const upiId = document.getElementById("upiId").value.trim();
+        const amount = parseFloat(document.getElementById("amount").value);
+
+        if (!upiId || isNaN(amount) || amount <= 0) {
+            message.textContent = "Please enter valid details.";
+            message.className = "text-danger";
+            return;
+        }
+
+        const withdrawData = {
+            email: driver.email,
+            upiId: upiId,
+            amount: amount
+        };
+
+        try {
+            const res = await fetch("/drivers/withdraw", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(withdrawData)
+            });
+
+            const result = await res.json();
+
+            if (res.ok) {
+            	message.textContent = result.message || "Withdrawal successful!";
+                message.className = "text-success";
+
+                setTimeout(() => {
+                    window.location.href = "/html/driver/driver-dashboard.html";
+                }, 2000);
+            } else {
+                message.textContent = result.message || "Withdrawal failed.";
+                message.className = "text-danger";
+            }
+        } catch (err) {
+            console.error("Error:", err);
+            message.textContent = "Server error. Please try again.";
+            message.className = "text-danger";
+        }
+    });
+</script>
+
+</body>
+</html>

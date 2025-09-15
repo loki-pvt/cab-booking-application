@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Book Ride</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f6f9;
+            padding: 20px;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 700px;
+        }
+        #map-container {
+            width: 100%;
+            max-width: 700px;
+            margin-top: 10px;
+        }
+        #map {
+            height: 280px;
+            width: 100%;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: 600;
+            margin-top: 12px;
+            display: block;
+        }
+        input, select, button {
+            padding: 8px 10px;
+            width: 100%;
+            margin-top: 6px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #distance {
+            margin-top: 18px;
+            font-weight: bold;
+            font-size: 16px;
+            color: #2c3e50;
+            width: 100%;
+            max-width: 700px;
+        }
+        #currentLocationText {
+            font-size: 14px;
+            margin-bottom: 12px;
+            color: #555;
+            width: 100%;
+            max-width: 700px;
+        }
+    </style>
+</head>
+<body>
+<a href="rider-dashboard.html" style="position: absolute; top: 20px; right: 20px; background-color: #2ecc71; color: white; padding: 8px 12px; border-radius: 5px; text-decoration: none; font-weight: bold;">Return to Dashboard</a>
+<h2>Book a Ride</h2>
+<p id="currentLocationText">Loading current location...</p>
+
+<form id="routeForm">
+    <label for="pickup">Pickup Location:</label>
+    <input type="text" id="pickup" required placeholder="e.g. Rajahmundry Bus Stand" autofocus />
+
+    <label for="drop">Drop Location:</label>
+    <input type="text" id="drop" required placeholder="e.g. Railway Station" />
+
+    <label for="passengers">Number of Passengers:</label>
+    <input type="number" id="passengers" required min="1" max="10" />
+
+    <label for="cabType">Cab Type:</label>
+    <select id="cabType" required>
+        <option value="">-- Select Cab Type --</option>
+        <option value="mini">Mini</option>
+        <option value="sedan">Sedan</option>
+        <option value="suv">SUV</option>
+    </select>
+
+    <button type="submit">Get Route</button>
+    <button type="button" onclick="goToPayment()">Proceed to Payment</button>
+</form>
+
+<div id="distance"></div>
+
+<div id="map-container">
+    <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const opencageKey = "4cca5ca8d8b6498d9d088c9825365a28"; // OpenCage key
+    const orsKey = "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6ImJmNWZmOGFhZDJiNjRiODM4Y2ExNThkNjRhYTg0NTNmIiwiaCI6Im11cm11cjY0In0="; // OpenRouteService key
+
+    let map, currentMarker, routeLine, pickupMarker, dropMarker;
+    let lastRideDetails = {};
+
+    const cabDetails = {
+        mini:  { rate: 10, max: 4 },
+        sedan: { rate: 12, max: 6 },
+        suv:   { rate: 15, max: 8 }
+    };
+
+    const storedData = JSON.parse(localStorage.getItem("riderLocation"));
+    const currentText = document.getElementById("currentLocationText");
+
+    if (!storedData || !storedData.pincode) {
+        alert("⚠️ riderLocation not found in localStorage.");
+    } else {
+        const fullAddr = `${storedData.address}, ${storedData.city}, ${storedData.state}, ${storedData.pincode}`;
+        currentText.innerText = `📍 Current Location: ${fullAddr}`;
+
+        fetch(`https://api.opencagedata.com/geocode/v1/json?q=${storedData.pincode}&key=${opencageKey}`)
+            .then(res => res.json())
+            .then(data => {
+                const { lat, lng } = data.results[0].geometry;
+                map = L.map("map").setView([lat, lng], 14);
+
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    attribution: "© OpenStreetMap contributors",
+                }).addTo(map);
+
+                currentMarker = L.marker([lat, lng]).addTo(map).bindPopup("Current Location").openPopup();
+            });
+    }
+
+    document.getElementById("routeForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const pickup = document.getElementById("pickup").value.trim();
+        const drop = document.getElementById("drop").value.trim();
+        const passengers = parseInt(document.getElementById("passengers").value);
+        const cabType = document.getElementById("cabType").value;
+
+        if (!pickup || !drop || !cabType || passengers <= 0) {
+            alert("⚠️ Please fill all fields correctly.");
+            return;
+        }
+
+        if (passengers > cabDetails[cabType].max) {
+            alert(`❗ ${cabType.toUpperCase()} supports only ${cabDetails[cabType].max} passengers.`);
+            return;
+        }
+
+        const pickupLoc = await getLatLng(pickup);
+        const dropLoc = await getLatLng(drop);
+
+        if (!pickupLoc || !dropLoc) {
+            alert("❌ Could not locate one or both addresses.");
+            return;
+        }
+
+        if (routeLine) map.removeLayer(routeLine);
+        if (pickupMarker) map.removeLayer(pickupMarker);
+        if (dropMarker) map.removeLayer(dropMarker);
+
+        pickupMarker = L.marker([pickupLoc.lat, pickupLoc.lng]).addTo(map).bindPopup("Pickup").openPopup();
+        dropMarker = L.marker([dropLoc.lat, dropLoc.lng]).addTo(map).bindPopup("Drop");
+
+        const response = await fetch("https://api.openrouteservice.org/v2/directions/driving-car/geojson", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": orsKey
+            },
+            body: JSON.stringify({
+                coordinates: [
+                    [pickupLoc.lng, pickupLoc.lat],
+                    [dropLoc.lng, dropLoc.lat]
+                ]
+            })
+        });
+
+        const routeData = await response.json();
+        const distance = (routeData.features[0].properties.summary.distance / 1000).toFixed(2);
+        const fare = (cabDetails[cabType].rate * distance).toFixed(2);
+
+        routeLine = L.geoJSON(routeData, { style: { color: "blue", weight: 4 } }).addTo(map);
+        map.fitBounds(routeLine.getBounds());
+
+        document.getElementById("distance").innerText = `🛣️ Distance: ${distance} km | 💸 Fare: ₹${fare}`;
+
+        lastRideDetails = {
+            pickup,
+            drop,
+            passengers,
+            cabType,
+            distance: parseFloat(distance),
+            totalFare: parseFloat(fare)
+        };
+    });
+
+    async function getLatLng(location) {
+        const res = await fetch(`https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(location)}&key=${opencageKey}`);
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+            return data.results[0].geometry;
+        }
+        return null;
+    }
+
+    async function submitRide() {
+        const rider = JSON.parse(localStorage.getItem("loggedInRider"));
+        if (!rider || !rider.id || !rider.name || !rider.phone) {
+            alert("⚠️ Rider details not found in localStorage.");
+            return;
+        }
+
+        if (!lastRideDetails.pickup || !lastRideDetails.drop || !lastRideDetails.totalFare) {
+            alert("❌ Please calculate route first by clicking 'Get Route'.");
+            return;
+        }
+
+        const rideRequest = {
+            customerId: rider.id,
+            customerName: rider.name,
+            customerEmail: rider.email,
+            customerPhone: rider.phone,
+            vehicleType: lastRideDetails.cabType,
+            passengerCount: lastRideDetails.passengers,
+            pickupLocation: lastRideDetails.pickup,
+            dropLocation: lastRideDetails.drop,
+            totalFare: lastRideDetails.totalFare,
+            status: "PENDING",
+            distance: lastRideDetails.distance
+        };
+
+        try {
+            const res = await fetch("http://localhost:8080/ride-requests", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(rideRequest)
+            });
+
+            if (res.ok) {
+                alert("✅ Ride booked successfully!");
+                window.location.href = "ride-request-success.html";
+            } else {
+                const errMsg = await res.text();
+                alert("🚫 Booking failed: " + errMsg);
+            }
+        } catch (error) {
+            console.error(error);
+            alert("❌ Network error.");
+        }
+    }
+    function goToPayment() {
+        if (!lastRideDetails.pickup || !lastRideDetails.drop || !lastRideDetails.totalFare) {
+            alert("❌ Please calculate route first by clicking 'Get Route'.");
+            return;
+        }
+
+        const rider = JSON.parse(localStorage.getItem("loggedInRider"));
+        if (!rider || !rider.id || !rider.name || !rider.phone) {
+            alert("⚠️ Rider details not found in localStorage.");
+            return;
+        }
+
+        // Prepare ride data and save to localStorage for payment page to use
+        const rideDetailsForPayment = {
+            customerId: rider.id,
+            customerName: rider.name,
+            customerEmail: rider.email,
+            customerPhone: rider.phone,
+            vehicleType: lastRideDetails.cabType,
+            passengerCount: lastRideDetails.passengers,
+            pickupLocation: lastRideDetails.pickup,
+            dropLocation: lastRideDetails.drop,
+            totalFare: lastRideDetails.totalFare,
+            distance: lastRideDetails.distance
+        };
+
+        localStorage.setItem("rideToPay", JSON.stringify(rideDetailsForPayment));
+        window.location.href = "payment.html"; // navigate to payment page
+    }
+
+</script>
+</body>
+</html>

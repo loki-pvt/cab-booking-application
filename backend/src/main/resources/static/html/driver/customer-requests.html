@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pending Ride Requests</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .disabled-btn {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-3 d-flex justify-content-end">
+    <a href="/html/driver/driver-dashboard.html" class="btn btn-secondary">Return to Dashboard</a>
+</div>
+<div class="container mt-5">
+    <h2 class="mb-4">🧍 Pending Ride Requests</h2>
+    <div id="requestsList" class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Vehicle</th>
+                <th>Passengers</th>
+                <th>Pickup</th>
+                <th>Drop</th>
+                <th>Fare</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="requestsTableBody">
+            <!-- Filled by JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const driver = JSON.parse(localStorage.getItem("driver"));
+    const driverLocation = JSON.parse(localStorage.getItem("driverLocation")); // expects { address, city, state, pincode }
+    const tbody = document.getElementById("requestsTableBody");
+
+    if (!driver) {
+        alert("Please login first.");
+        window.location.href = "/html/driver/driver-login.html";
+    } else if (!driverLocation) {
+        alert("Please set your location in the dashboard before viewing customer requests.");
+        window.location.href = "/html/driver/driver-dashboard.html";
+    }
+
+
+    fetch("/ride-requests/pending")
+        .then(res => res.json())
+        .then(requests => {
+            // Filter by pickup location and vehicle type
+            const filtered = requests.filter(req => {
+                return (
+                    req.vehicleType.toLowerCase() === driver.vehicleType.toLowerCase() &&
+                    req.pickupLocation.toLowerCase().includes(driverLocation.city.toLowerCase())
+                );
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center">No matching requests for your location and vehicle</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(req => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${req.customerName}</td>
+                    <td>${req.customerPhone || 'N/A'}</td>
+                    <td>${req.vehicleType}</td>
+                    <td>${req.passengerCount}</td>
+                    <td>${req.pickupLocation}</td>
+                    <td>${req.dropLocation}</td>
+                    <td>₹${req.totalFare}</td>
+                    <td><button class="btn btn-success accept-btn" data-id="${req.id}">Accept</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.querySelectorAll(".accept-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const rideId = btn.getAttribute("data-id");
+
+                    document.querySelectorAll(".accept-btn").forEach(b => {
+                        b.classList.add("disabled-btn");
+                        b.disabled = true;
+                    });
+
+                    fetch(`/ride-requests/${rideId}/accept`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ driverEmail: driver.email })
+                    })
+                        .then(res => {
+                            if (!res.ok) throw new Error("Failed to accept ride");
+                            return res.json();
+                        })
+                        .then(data => {
+                            localStorage.setItem("acceptedRide", JSON.stringify(data));
+                            window.location.href = "/html/driver/ride-accept-success.html";
+                        })
+                        .catch(err => {
+                            alert("Error accepting ride!");
+                            console.error(err);
+                        });
+                });
+            });
+        });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rider Feedback</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <script>
+    const rider = JSON.parse(localStorage.getItem("loggedInRider"));
+
+    if (!rider || !rider.email) {
+      alert("Rider not logged in");
+      window.location.href = "/html/rider/rider-login.html";
+    }
+
+    function submitFeedback() {
+      const feedbackText = document.getElementById("feedbackText").value;
+
+      if (!feedbackText.trim()) {
+        alert("Please enter your feedback before submitting.");
+        return;
+      }
+
+      const feedbackData = {
+        customerId: rider.id,
+        customerName: rider.name,
+        customerEmail: rider.email,
+        feedback: feedbackText,
+      };
+
+      fetch("http://localhost:8080/api/feedback/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(feedbackData),
+      })
+        .then((response) => {
+          if (response.ok) {
+            alert("Thank you for your feedback!");
+            document.getElementById("feedbackForm").reset();
+          } else {
+            alert("Failed to submit feedback. Please try again later.");
+          }
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          alert("An error occurred while submitting your feedback.");
+        });
+    }
+  </script>
+</head>
+
+<body>
+<div class="container mt-5">
+  <h2>Rider Feedback</h2>
+  <form id="feedbackForm" onsubmit="event.preventDefault(); submitFeedback();">
+    <div class="mb-3">
+      <label for="feedbackText" class="form-label">Your Feedback:</label>
+      <textarea
+        class="form-control"
+        id="feedbackText"
+        rows="5"
+        placeholder="Share your thoughts about the ride..."
+      ></textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Submit Feedback</button>
+    <a href="rider-dashboard.html" class="btn btn-secondary ms-2">Back to Dashboard</a>
+  </form>
+</div>
+</body>
+</html>

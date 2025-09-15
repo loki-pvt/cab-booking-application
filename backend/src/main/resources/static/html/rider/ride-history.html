@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Previous Rides</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    />
+    <script>
+        const rider = JSON.parse(localStorage.getItem("loggedInRider"));
+
+        if (!rider || !rider.id) {
+            alert("Rider not logged in");
+            window.location.href = "/html/rider/rider-login.html";
+        }
+
+        window.onload = function () {
+            fetch(`http://localhost:8080/rides/customer/${rider.id}`)
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById("ridesTableBody");
+                    if (data.length === 0) {
+                        tableBody.innerHTML = "<tr><td colspan='7' class='text-center'>No previous rides found.</td></tr>";
+                        return;
+                    }
+
+                    data.forEach(ride => {
+                        const row = `
+                            <tr>
+                                <td>${ride.pickupLocation}</td>
+                                <td>${ride.dropLocation}</td>
+                                <td>${new Date(ride.pickupTime).toLocaleString()}</td>
+                                <td>${new Date(ride.rideTime).toLocaleString()}</td>
+                                <td>${ride.driverEmail}</td>
+                                <td>₹${ride.fare.toFixed(2)}</td>
+                                <td>${ride.status}</td>
+                            </tr>`;
+                        tableBody.innerHTML += row;
+                    });
+                })
+                .catch(error => {
+                    console.error("Error fetching rides:", error);
+                    alert("Failed to load ride history.");
+                });
+        };
+    </script>
+</head>
+
+<body>
+<div class="container mt-4">
+    <h2>Previous Rides</h2>
+    <a href="rider-dashboard.html" class="btn btn-secondary mb-3">← Back to Dashboard</a>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Pickup Location</th>
+                <th>Drop Location</th>
+                <th>Pickup Time</th>
+                <th>Ride Time</th>
+                <th>Driver Email</th>
+                <th>Fare</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="ridesTableBody">
+            
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

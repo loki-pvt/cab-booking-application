@@ -1,0 +1,37 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Driver Details</h2>
+    <button class="btn btn-outline-light btn-sm" (click)="goBack()">
+      Back to Manage Drivers
+    </button>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+
+      <!-- Details Table -->
+      <table class="table table-bordered" *ngIf="driver && !errorMessage">
+        <tbody>
+          <tr><th scope="row">ID</th><td>{{ driver.id }}</td></tr>
+          <tr><th scope="row">Name</th><td>{{ driver.name }}</td></tr>
+          <tr><th scope="row">Email</th><td>{{ driver.email }}</td></tr>
+          <tr><th scope="row">Phone</th><td>{{ driver.phone || '-' }}</td></tr>
+          <tr><th scope="row">Vehicle Type</th><td>{{ driver.vehicleType || '-' }}</td></tr>
+          <tr><th scope="row">Status</th><td>{{ driver.status || '-' }}</td></tr>
+        </tbody>
+      </table>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Driver Earnings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header -->
+<header class="bg-dark text-white p-3">
+    <div class="container d-flex justify-content-between align-items-center">
+        <h2>Earnings</h2>
+        <a href="driver-dashboard.html" class="btn btn-outline-light btn-sm">Dashboard</a>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mt-5">
+
+    <div class="alert alert-success text-center">
+        <h4>Total Earnings: ₹<span id="totalEarnings">0</span></h4>
+    </div>
+
+    <div class="d-grid gap-2 col-6 mx-auto mt-3">
+        <button class="btn btn-primary" onclick="redirectToWithdraw()">Withdraw Your Earnings</button>
+    </div>
+
+</main>
+
+<script>
+    function redirectToWithdraw() {
+        window.location.href = "/html/driver/withdraw.html";
+    }
+
+    const driver = JSON.parse(localStorage.getItem("driver"));
+
+    if (!driver || !driver.email) {
+        alert("Please log in first.");
+        window.location.href = "/html/driver/driver-login.html";
+    }
+
+    fetch(`/drivers/balance/${encodeURIComponent(driver.email)}`)
+        .then(res => res.ok ? res.json() : Promise.reject("Failed to fetch balance"))
+        .then(data => {
+            document.getElementById("totalEarnings").textContent = data.available?.toFixed(2) || "0.00";
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Could not load earnings.");
+        });
+</script>
+
+</body>
+</html>

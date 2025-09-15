@@ -1,0 +1,70 @@
+<!-- Header (same style as other pages) -->
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Pending Ride Requests</h2>
+    <button class="btn btn-outline-light btn-sm" (click)="goToDriverDashboard()">
+      Dashboard
+    </button>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mt-5">
+  <div class="card shadow-lg">
+    <div class="card-body">
+      <!-- Loading -->
+      <div *ngIf="loading" class="alert alert-info text-center">
+        Loading requests...
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="errorMessage" class="alert alert-danger text-center">
+        {{ errorMessage }}
+      </div>
+
+      <!-- No Requests -->
+      <div *ngIf="!loading && filteredRequests.length === 0" class="alert alert-info text-center">
+        No matching requests for your location and vehicle
+      </div>
+
+      <!-- Requests Table -->
+      <div *ngIf="filteredRequests.length > 0" class="table-responsive">
+        <table class="table table-bordered table-hover text-center align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Vehicle</th>
+              <th>Passengers</th>
+              <th>Pickup</th>
+              <th>Drop</th>
+              <th>Fare (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of filteredRequests">
+              <td>{{ req.customerName }}</td>
+              <td>{{ req.customerPhone || 'N/A' }}</td>
+              <td>{{ req.vehicleType }}</td>
+              <td>{{ req.passengerCount }}</td>
+              <td>{{ req.pickupLocation }}</td>
+              <td>{{ req.dropLocation }}</td>
+              <td>₹{{ req.totalFare }}</td>
+              <td>
+                <button
+                  class="btn btn-sm btn-success"
+                  (click)="acceptRide(req.id)"
+                  [disabled]="acceptDisabled"
+                  [class.disabled-btn]="acceptDisabled"
+                >
+                  Accept
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>

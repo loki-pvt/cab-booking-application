@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Driver Registration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <style>
+        .top-right {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: -10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-right">
+    <a href="/html/index.html" class="btn btn-outline-primary">Return to Home Page</a>
+</div>
+
+<div class="container mt-5">
+    <h2 class="mb-4">Driver Registration</h2>
+
+    <form id="driverRequestForm" enctype="multipart/form-data" novalidate>
+        <div class="mb-3">
+            <label>Name</label>
+            <input type="text" class="form-control" name="name" required pattern="[A-Za-z ]{2,}">
+            <div class="error" id="nameError"></div>
+        </div>
+
+        <div class="mb-3">
+            <label>Email</label>
+            <input type="email" class="form-control" name="email" required>
+            <div class="error" id="emailError"></div>
+        </div>
+
+        <div class="mb-3">
+            <label>Phone</label>
+            <input type="text" class="form-control" name="phone" required pattern="\d{10}">
+            <div class="error" id="phoneError"></div>
+        </div>
+
+        <div class="mb-3">
+            <label>Password</label>
+            <input type="password" class="form-control" name="password" required minlength="6">
+            <div class="error" id="passwordError"></div>
+        </div>
+
+        <div class="mb-3">
+            <label>Vehicle Type</label>
+            <input type="text" class="form-control" name="vehicleType" required pattern="[A-Za-z ]+">
+            <div class="error" id="vehicleError"></div>
+        </div>
+
+        <div class="mb-3">
+            <label>Upload Driving License</label>
+            <input type="file" class="form-control" name="licenseFile" accept="image/*,.pdf" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Upload Vehicle Number Document</label>
+            <input type="file" class="form-control" name="vehicleNumberFile" accept="image/*,.pdf" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Upload Government ID</label>
+            <input type="file" class="form-control" name="idProofFile" accept="image/*,.pdf" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Upload Profile Picture</label>
+            <input type="file" class="form-control" name="profilePicture" accept="image/*" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+    </form>
+
+    <div id="responseMsg" class="mt-3"></div>
+</div>
+
+<script>
+    document.getElementById("driverRequestForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const form = e.target;
+        const formData = new FormData(form);
+
+        // Clear all previous error messages
+        document.querySelectorAll(".error").forEach(el => el.textContent = "");
+
+        const name = formData.get("name").trim();
+        const email = formData.get("email").trim();
+        const phone = formData.get("phone").trim();
+        const password = formData.get("password");
+        const vehicleType = formData.get("vehicleType").trim();
+
+        let hasError = false;
+
+        if (!/^[A-Za-z ]{2,}$/.test(name)) {
+            document.getElementById("nameError").textContent = "Please enter a valid name (letters only).";
+            hasError = true;
+        }
+
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+            document.getElementById("emailError").textContent = "Please enter a valid email.";
+            hasError = true;
+        }
+
+        if (!/^\d{10}$/.test(phone)) {
+            document.getElementById("phoneError").textContent = "Phone number must be exactly 10 digits.";
+            hasError = true;
+        }
+
+        if (password.length < 6) {
+            document.getElementById("passwordError").textContent = "Password must be at least 6 characters.";
+            hasError = true;
+        }
+
+        if (!/^[A-Za-z ]+$/.test(vehicleType)) {
+            document.getElementById("vehicleError").textContent = "Please enter a valid vehicle type.";
+            hasError = true;
+        }
+
+        if (hasError) return;
+
+        // All validations passed, proceed with fetch
+        fetch("/driver-requests/upload", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById("responseMsg").innerHTML =
+                `<div class="alert alert-success">${data}</div>`;
+            setTimeout(() => {
+                window.location.href = "/html/driver/request-success.html";
+            }, 1500);
+        })
+        .catch(err => {
+            console.error(err);
+            document.getElementById("responseMsg").innerHTML =
+                `<div class="alert alert-danger">Something went wrong. Please try again later.</div>`;
+        });
+    });
+</script>
+
+</body>
+</html>

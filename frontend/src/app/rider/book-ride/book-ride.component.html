@@ -1,0 +1,105 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Book a Ride</h2>
+    <a routerLink="/rider/rider-dashboard" class="btn btn-outline-light btn-sm">
+      Return to Dashboard
+    </a>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+      <h4 class="mb-3">Enter Ride Details</h4>
+      <p id="currentLocationText" class="text-muted">{{ currentLocationText }}</p>
+
+      <form (ngSubmit)="onGetRoute()" #routeForm="ngForm" novalidate>
+        <!-- Pickup -->
+        <div class="mb-3">
+          <label for="pickup" class="form-label">Pickup Location</label>
+          <input
+            type="text"
+            id="pickup"
+            name="pickup"
+            class="form-control"
+            [(ngModel)]="pickup"
+            required
+            autofocus
+          />
+        </div>
+
+        <!-- Drop -->
+        <div class="mb-3">
+          <label for="drop" class="form-label">Drop Location</label>
+          <input
+            type="text"
+            id="drop"
+            name="drop"
+            class="form-control"
+            [(ngModel)]="drop"
+            required
+          />
+        </div>
+
+        <!-- Passengers -->
+        <div class="mb-3">
+          <label for="passengers" class="form-label">Number of Passengers</label>
+          <input
+            type="number"
+            id="passengers"
+            name="passengers"
+            class="form-control"
+            [(ngModel)]="passengers"
+            required
+            min="1"
+            max="10"
+          />
+        </div>
+
+        <!-- Cab Type -->
+        <div class="mb-3">
+          <label for="cabType" class="form-label">Cab Type</label>
+          <select
+            id="cabType"
+            name="cabType"
+            class="form-select"
+            [(ngModel)]="cabType"
+            required
+          >
+            <option value="">-- Select Cab Type --</option>
+            <option value="mini">Mini</option>
+            <option value="sedan">Sedan</option>
+            <option value="suv">SUV</option>
+          </select>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex justify-content-between">
+          <button type="submit" class="btn btn-primary" [disabled]="routeForm.invalid">
+            Get Route
+          </button>
+          <button type="button" class="btn btn-success" (click)="goToPayment()">
+            Proceed to Payment
+          </button>
+        </div>
+      </form>
+
+      <!-- Distance Display -->
+      <div id="distance" class="mt-3 fw-bold">
+        {{ distanceDisplay }}
+      </div>
+
+      <!-- Map -->
+      <div id="map-container" class="mt-4">
+        <div
+          id="map"
+          style="height: 280px; width: 100%; border: 2px solid #ccc; border-radius: 8px;"
+        ></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

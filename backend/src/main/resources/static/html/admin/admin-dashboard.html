@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header -->
+<header class="bg-dark text-white p-3">
+    <div class="container d-flex justify-content-between align-items-center">
+        <h2>Admin Dashboard</h2>
+        <div>
+            <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<!-- Main -->
+<main class="container mt-4">
+    <!-- Welcome Message -->
+    <div class="alert alert-primary">
+        <h4>Welcome, <span id="adminName">[Admin Name]</span>!</h4>
+    </div>
+
+    <!-- Dashboard Options -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">👥 Manage Users</h5>
+                    <a href="manage-users.html" class="btn btn-primary">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">🚗 Manage Drivers</h5>
+                    <a href="manage-drivers.html" class="btn btn-secondary">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">📝 View Driver Requests</h5>
+                    <a href="driver-requests.html" class="btn btn-dark">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">📢 Check Feedbacks</h5>
+                    <a href="feedback.html" class="btn btn-warning">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">📊 View Analytics</h5>
+                    <a href="analytics.html" class="btn btn-info">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">📄 Reports</h5>
+                    <a href="reports.html" class="btn btn-success">Go</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="text-center p-3 mt-5 bg-light">
+    <p>&copy; 2025 Cab Booking App</p>
+</footer>
+
+<!-- Admin Info + Logout Script -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const admin = JSON.parse(localStorage.getItem("loggedInAdmin"));
+        if (!admin || !admin.name) {
+            alert("Please login first!");
+            window.location.href = "/html/index.html";
+            return;
+        }
+        document.getElementById("adminName").innerText = admin.name;
+    });
+
+    function logout() {
+        localStorage.clear(); // ✅ Clears all session data
+        alert("Logged out successfully!");
+        window.location.href = "/html/index.html";
+    }
+</script>
+
+</body>
+</html>

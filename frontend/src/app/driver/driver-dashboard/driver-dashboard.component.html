@@ -1,0 +1,39 @@
+<!-- Header -->
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Driver Dashboard</h2>
+    <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mt-5">
+  <div class="card shadow-lg">
+    <div class="card-body text-center">
+      <!-- Welcome Section -->
+      <h3 class="mb-3">Welcome, Driver!</h3>
+      <p><strong>Your Current Location:</strong></p>
+      <p id="locationDisplay" class="text-muted">{{ locationDisplay }}</p>
+
+      <!-- Location Buttons -->
+      <div class="my-4">
+        <button class="btn btn-outline-primary me-2" (click)="detectLocationAutomatically()">
+          Detect Location Automatically
+        </button>
+        <a routerLink="/driver/enter-location" class="btn btn-outline-secondary">
+          Enter Location Manually
+        </a>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+        <a routerLink="/driver/customer-requests" class="btn btn-secondary nav-btn">Check Customer Requests</a>
+        <a routerLink="/driver/assigned-rides" class="btn btn-primary nav-btn">View Assigned Rides</a>
+        <a routerLink="/driver/previous-rides" class="btn btn-dark nav-btn">Previous Rides</a>
+        <a routerLink="/driver/earnings" class="btn btn-success nav-btn">Earnings</a>
+        <a routerLink="/driver/profile" class="btn btn-info nav-btn">Profile</a>
+        <a routerLink="/driver/update-status" class="btn btn-warning nav-btn">Update Status</a>
+      </div>
+    </div>
+  </div>
+</main>

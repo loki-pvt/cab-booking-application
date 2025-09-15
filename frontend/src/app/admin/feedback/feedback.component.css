@@ -1,0 +1,12 @@
+.list-group-item {
+  border-radius: 5px;
+  margin-bottom: 10px;
+}
+
+h5 {
+  font-weight: 600;
+}
+
+.alert {
+  font-size: 14px;
+}

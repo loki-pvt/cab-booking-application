@@ -1,0 +1,121 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Driver Registration</h2>
+    <a routerLink="/" class="btn btn-outline-light btn-sm">
+      Return to Home Page
+    </a>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow mx-auto" style="max-width: 700px;">
+    <div class="card-body">
+      <h4 class="text-center mb-4">Submit Your Registration Request</h4>
+
+      <form (ngSubmit)="onSubmit()" [formGroup]="driverForm" enctype="multipart/form-data" novalidate class="row g-3">
+
+        <!-- Name -->
+        <div class="col-12">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" formControlName="name" placeholder="Full Name">
+          <div class="invalid-feedback d-block" *ngIf="name?.invalid && name?.touched">
+            Please enter a valid name (letters only).
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" formControlName="email" placeholder="example@email.com">
+          <div class="invalid-feedback d-block" *ngIf="email?.invalid && email?.touched">
+            Please enter a valid email.
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="col-md-6">
+          <label class="form-label">Phone</label>
+          <input type="text" class="form-control" formControlName="phone" placeholder="10-digit phone number">
+          <div class="invalid-feedback d-block" *ngIf="phone?.invalid && phone?.touched">
+            Phone number must be exactly 10 digits.
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="col-12">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" formControlName="password" placeholder="Password (min 6 chars)">
+          <div class="invalid-feedback d-block" *ngIf="password?.invalid && password?.touched">
+            Password must be at least 6 characters.
+          </div>
+        </div>
+
+        <!-- Vehicle Type -->
+        <div class="col-12">
+          <label class="form-label">Vehicle Type</label>
+          <select class="form-select" formControlName="vehicleType">
+            <option value="">Select Vehicle Type</option>
+            <option value="Mini">Mini</option>
+            <option value="Sedan">Sedan</option>
+            <option value="SUV">SUV</option>
+          </select>
+          <div class="invalid-feedback d-block" *ngIf="vehicleType?.invalid && vehicleType?.touched">
+            Please select a vehicle type.
+          </div>
+        </div>
+
+        <!-- Driving License -->
+        <div class="col-12">
+          <label class="form-label">Upload Driving License</label>
+          <input type="file" class="form-control" (change)="onFileSelect($event, 'licenseFile')">
+          <div class="invalid-feedback d-block" *ngIf="licenseFile?.invalid && licenseFile?.touched">
+            Driving license is required.
+          </div>
+        </div>
+
+        <!-- Vehicle Number Document -->
+        <div class="col-12">
+          <label class="form-label">Upload Vehicle Number Document</label>
+          <input type="file" class="form-control" (change)="onFileSelect($event, 'vehicleNumberFile')">
+          <div class="invalid-feedback d-block" *ngIf="vehicleNumberFile?.invalid && vehicleNumberFile?.touched">
+            Vehicle number document is required.
+          </div>
+        </div>
+
+        <!-- Government ID -->
+        <div class="col-12">
+          <label class="form-label">Upload Government ID</label>
+          <input type="file" class="form-control" (change)="onFileSelect($event, 'idProofFile')">
+          <div class="invalid-feedback d-block" *ngIf="idProofFile?.invalid && idProofFile?.touched">
+            Government ID is required.
+          </div>
+        </div>
+
+        <!-- Profile Picture -->
+        <div class="col-12">
+          <label class="form-label">Upload Profile Picture</label>
+          <input type="file" class="form-control" (change)="onFileSelect($event, 'profilePicture')">
+          <div class="invalid-feedback d-block" *ngIf="profilePicture?.invalid && profilePicture?.touched">
+            Profile picture is required.
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="col-12 d-grid">
+          <button type="submit" class="btn btn-primary" [disabled]="driverForm.invalid">
+            Submit Request
+          </button>
+        </div>
+      </form>
+
+      <!-- Response Message -->
+      <div id="responseMsg" *ngIf="responseMsg" class="mt-3">
+        <div [class]="'alert ' + responseClass">{{ responseMsg }}</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

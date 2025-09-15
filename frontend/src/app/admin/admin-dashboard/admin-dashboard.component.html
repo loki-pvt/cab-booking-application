@@ -1,0 +1,34 @@
+<!-- Header -->
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Admin Dashboard</h2>
+    <div>
+      <button class="btn btn-danger btn-sm" (click)="logout()">Logout</button>
+    </div>
+  </div>
+</header>
+
+<!-- Main -->
+<main class="container mt-4">
+  <!-- Welcome Message -->
+  <div class="alert alert-primary">
+    <h4>Welcome, {{ adminName }}!</h4>
+  </div>
+
+  <!-- Dashboard Options -->
+  <div class="row g-4">
+    <div class="col-md-4" *ngFor="let card of dashboardCards">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">{{ card.title }}</h5>
+          <a [routerLink]="card.link" class="btn" [ngClass]="card.btnClass">Go</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

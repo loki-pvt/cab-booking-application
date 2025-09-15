@@ -1,0 +1,16 @@
+.container {
+  max-width: 800px;
+}
+
+h2 {
+  color: #f9f8f8;
+}
+
+.table th {
+  width: 200px;
+  background-color: #f8f9fa;
+}
+
+.table td {
+  background-color: #fff;
+}

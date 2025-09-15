@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assigned Rides</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container mt-3 d-flex justify-content-end">
+    <a href="/html/driver/driver-dashboard.html" class="btn btn-secondary">Return to Dashboard</a>
+</div>
+
+<div class="container mt-5">
+    <h2>Assigned Rides</h2>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Ride ID</th>
+            <th>Pickup</th>
+            <th>Drop</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="ridesTableBody">
+        <!-- Populated by JS -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const driverRaw = localStorage.getItem("driver");
+        if (!driverRaw) {
+            alert("Driver not logged in!");
+            return window.location.href = "/html/driver/driver-login.html";
+        }
+
+        const driver = JSON.parse(driverRaw);
+        const driverEmail = driver.email;
+
+        fetch(`/ride-requests/assigned/${encodeURIComponent(driverEmail)}`)
+            .then(res => res.ok ? res.json() : Promise.reject("Backend error"))
+            .then(rides => {
+                const tableBody = document.getElementById("ridesTableBody");
+                tableBody.innerHTML = "";
+
+                rides.forEach(ride => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${ride.id}</td>
+                        <td>${ride.pickupLocation}</td>
+                        <td>${ride.dropLocation}</td>
+                        <td>${ride.customerName}</td>
+                        <td class="status-cell">${ride.status}</td>
+                        <td class="action-cell"></td>
+                    `;
+
+                    const statusCell = row.querySelector(".status-cell");
+                    const actionCell = row.querySelector(".action-cell");
+
+                    const rideRequestId = ride.id; // ✅ Corrected
+
+                    const renderButton = () => {
+                        actionCell.innerHTML = "";
+
+                        if (ride.status === "ACCEPTED") {
+                            const startBtn = document.createElement("button");
+                            startBtn.className = "btn btn-sm btn-success";
+                            startBtn.textContent = "Start Ride";
+                            startBtn.onclick = () => {
+                                fetch(`/ride-requests/${rideRequestId}/start`, {
+                                    method: "PUT"
+                                })
+                                    .then(res => {
+                                        if (!res.ok) throw new Error("Failed to start ride");
+                                        ride.status = "RIDE_STARTED";
+                                        statusCell.textContent = "RIDE_STARTED";
+                                        renderButton();
+                                    })
+                                    .catch(err => {
+                                        console.error(err);
+                                        alert("Error starting ride.");
+                                    });
+                            };
+                            actionCell.appendChild(startBtn);
+
+                        } else if (ride.status === "RIDE_STARTED") {
+                            const completeBtn = document.createElement("button");
+                            completeBtn.className = "btn btn-sm btn-primary";
+                            completeBtn.textContent = "End Ride";
+                            completeBtn.onclick = () => {
+                                fetch(`/ride-requests/${rideRequestId}/end`, {
+                                    method: "PUT"
+                                })
+                                    .then(res => {
+                                        if (!res.ok) throw new Error("Failed to end ride");
+                                        ride.status = "RIDE_ENDED";
+                                        statusCell.textContent = "RIDE_ENDED";
+                                        actionCell.innerHTML = `<span class="text-success">✅ Completed</span>`;
+                                    })
+                                    .catch(err => {
+                                        console.error(err);
+                                        alert("Error ending ride.");
+                                    });
+                            };
+                            actionCell.appendChild(completeBtn);
+
+                        } else {
+                            actionCell.innerHTML = `<span class="text-muted">No Action</span>`;
+                        }
+                    };
+
+                    renderButton();
+                    tableBody.appendChild(row);
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Error loading rides.");
+            });
+    });
+</script>
+
+</body>
+</html>

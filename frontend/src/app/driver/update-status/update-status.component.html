@@ -1,0 +1,40 @@
+<!-- Header (same style as Earnings/Profile) -->
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Update Status</h2>
+    <a routerLink="/driver-dashboard" class="btn btn-outline-light btn-sm">Dashboard</a>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mt-5" style="max-width: 600px;">
+  <div class="card shadow-lg">
+    <div class="card-body">
+      <h4 class="text-center mb-4">Set Your Availability</h4>
+
+      <form (ngSubmit)="onSubmit()">
+        <!-- Dropdown -->
+        <div class="mb-3">
+          <label for="status" class="form-label fw-bold">Select Status:</label>
+          <select
+            id="status"
+            class="form-select"
+            [(ngModel)]="status"
+            name="status"
+            required
+          >
+            <option value="AVAILABLE">AVAILABLE</option>
+            <option value="UNAVAILABLE">UNAVAILABLE</option>
+          </select>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="d-grid gap-2 col-6 mx-auto mt-4">
+          <button type="submit" class="btn btn-primary btn-lg">
+            Update Status
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>

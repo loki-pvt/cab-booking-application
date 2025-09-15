@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2 class="mb-4">Customer Details</h2>
+
+    <table class="table table-bordered">
+        <tbody id="customerDetails">
+        <!-- Details will be inserted here -->
+        </tbody>
+    </table>
+
+    <a href="/html/admin/manage-users.html" class="btn btn-secondary mt-3">Back to Manage Users</a>
+</div>
+
+<script>
+    // Helper function to extract query parameters
+    function getQueryParam(key) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(key);
+    }
+
+    const customerEmail = getQueryParam("email");
+
+    function loadCustomerDetails(email) {
+        fetch(`/customers/email/${encodeURIComponent(email)}`)
+            .then(res => {
+                if (!res.ok) throw new Error("Customer not found");
+                return res.json();
+            })
+            .then(customer => {
+                const tbody = document.getElementById("customerDetails");
+                tbody.innerHTML = `
+                    <tr><th>ID</th><td>${customer.id}</td></tr>
+                    <tr><th>Name</th><td>${customer.name}</td></tr>
+                    <tr><th>Email</th><td>${customer.email}</td></tr>
+                    <tr><th>Phone</th><td>${customer.phone || '-'}</td></tr>
+                    <tr><th>Registered On</th><td>${customer.createdAt || '-'}</td></tr>
+                `;
+            })
+            .catch(err => {
+                document.getElementById("customerDetails").innerHTML =
+                    `<tr><td colspan="2" class="text-danger">Error: ${err.message}</td></tr>`;
+            });
+    }
+
+    if (customerEmail) {
+        loadCustomerDetails(customerEmail);
+    } else {
+        document.getElementById("customerDetails").innerHTML =
+            `<tr><td colspan="2" class="text-danger">No email provided in URL.</td></tr>`;
+    }
+</script>
+</body>
+</html>

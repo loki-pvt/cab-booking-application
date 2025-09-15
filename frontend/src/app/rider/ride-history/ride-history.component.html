@@ -1,0 +1,50 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Previous Rides</h2>
+    <button class="btn btn-outline-light btn-sm" routerLink="/rider/rider-dashboard">
+      Back to Dashboard
+    </button>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+      <h4 class="mb-4">Ride History</h4>
+
+      <table class="table table-bordered table-striped" *ngIf="!loading">
+        <thead class="table-dark">
+          <tr>
+            <th>Pickup Location</th>
+            <th>Drop Location</th>
+            <th>Pickup Time</th>
+            <th>Ride Time</th>
+            <th>Driver Email</th>
+            <th>Fare</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="rides.length === 0">
+            <td colspan="7" class="text-center">No previous rides found.</td>
+          </tr>
+          <tr *ngFor="let ride of rides">
+            <td>{{ ride.pickupLocation }}</td>
+            <td>{{ ride.dropLocation }}</td>
+            <td>{{ ride.pickupTime | date:'medium' }}</td>
+            <td>{{ ride.rideTime | date:'medium' }}</td>
+            <td>{{ ride.driverEmail }}</td>
+            <td>₹{{ ride.fare.toFixed(2) }}</td>
+            <td>{{ ride.status }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p *ngIf="loading" class="text-center">Loading rides...</p>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

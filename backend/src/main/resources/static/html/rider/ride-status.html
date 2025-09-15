@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Ride Status</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Header -->
+<header class="bg-dark text-white p-3">
+    <div class="container d-flex justify-content-between align-items-center">
+        <h2>Ride Status</h2>
+        <a href="rider-dashboard.html" class="btn btn-outline-light btn-sm">Dashboard</a>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mt-4" id="rideStatusContainer">
+    <div class="alert alert-info">Checking ride status...</div>
+</main>
+
+<script>
+    const rider = JSON.parse(localStorage.getItem("loggedInRider"));
+    const container = document.getElementById("rideStatusContainer");
+
+    if (!rider || !rider.id) {
+        alert("Please login first.");
+        window.location.href = "/html/rider/rider-login.html";
+    }
+
+    function checkRideStatus() {
+        fetch(`/ride-requests/status/${rider.id}`)
+            .then(res => {
+                if (res.status === 404) {
+                    container.innerHTML = `<div class="alert alert-warning">You have no active ride requests.</div>`;
+                    return null;
+                }
+                return res.json();
+            })
+            .then(rideRequest => {
+                if (!rideRequest) return;
+
+                // Fetch full ride info
+                fetch(`/rides/customer/${rider.id}/latest`)
+                    .then(res => res.json())
+                    .then(ride => {
+                        if (!ride || !ride.driverId) return;
+
+                        fetch(`/drivers/${ride.driverId}`)
+                            .then(res => res.json())
+                            .then(driver => {
+                                let statusMsg = "";
+                                let alertClass = "secondary";
+
+                                if (ride.status === "PENDING") {
+                                    statusMsg = "🕒 Waiting for a driver to accept your ride request...";
+                                    alertClass = "warning";
+                                } else if (ride.status === "ACCEPTED") {
+                                    statusMsg = "✅ Your ride has been accepted!";
+                                    alertClass = "success";
+                                } else if (ride.status === "ONGOING") {
+                                    statusMsg = "🚖 Your ride is currently ongoing.";
+                                    alertClass = "info";
+                                } else if (ride.status === "COMPLETED") {
+                                    statusMsg = "✅ Your ride has been completed.";
+                                    alertClass = "success";
+                                } else {
+                                    statusMsg = `Ride status: ${ride.status}`;
+                                }
+
+                                container.innerHTML = `
+                                    <div class="alert alert-${alertClass}">${statusMsg}</div>
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Ride & Driver Details</h5>
+                                            <p><strong>Driver Name:</strong> ${driver.name}</p>
+                                            <p><strong>Driver Phone:</strong> ${driver.phone}</p>
+                                            <p><strong>Vehicle Type:</strong> ${driver.vehicleType}</p>
+                                            <hr>
+                                            <p><strong>Pickup:</strong> ${ride.pickupLocation}</p>
+                                            <p><strong>Drop:</strong> ${ride.dropLocation}</p>
+                                            <p><strong>Fare:</strong> ₹${ride.fare}</p>
+                                            <p><strong>Status:</strong> ${ride.status}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                    });
+            })
+            .catch(err => {
+                console.error(err);
+                container.innerHTML = `<div class="alert alert-danger">Error fetching ride status.</div>`;
+            });
+    }
+
+    checkRideStatus();
+    setInterval(checkRideStatus, 10000); // Poll every 10 seconds
+</script>
+</body>
+</html>

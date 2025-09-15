@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cab Booking - Welcome</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #f0f2f5, #dce1e6);
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-size: 2.5em;	
+            color: #333;	
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 60px;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .role-box {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px 40px;
+            min-width: 180px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .role-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+        }
+
+        .role-box h2 {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .role-box a {
+            display: inline-block;
+            text-decoration: none;
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border-radius: 6px;
+            transition: background-color 0.3s ease;
+        }
+
+        .role-box a:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to Cab Booking App</h1>
+    <div class="container">
+        <div class="role-box">
+            <h2>Admin</h2>
+            <a href="admin/admin-login.html">Login</a>
+        </div>
+        <div class="role-box">
+            <h2>Rider</h2>
+            <a href="rider/rider-login.html">Login</a>
+        </div>
+        <div class="role-box">
+            <h2>Driver</h2>
+            <a href="driver/driver-login.html">Login</a>
+        </div>
+    </div>
+</body>
+</html>

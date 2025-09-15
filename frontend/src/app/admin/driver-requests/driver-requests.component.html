@@ -1,0 +1,71 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Pending Driver Requests</h2>
+    <button class="btn btn-outline-light btn-sm" routerLink="/admin-dashboard">
+      Back to Dashboard
+    </button>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+      
+      <!-- Alerts -->
+      <div *ngIf="loading" class="alert alert-info">Loading...</div>
+      <div *ngIf="errorMsg" class="alert alert-danger">{{ errorMsg }}</div>
+      <div *ngIf="!loading && requests.length === 0" class="alert alert-info">
+        No pending requests.
+      </div>
+
+      <!-- Requests Grid -->
+      <div class="row">
+        <div class="col-md-6 mb-4" *ngFor="let req of requests">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ req.name }}</h5>
+
+              <img
+                *ngIf="req.profilePicturePath"
+                [src]="getFileUrl(req.profilePicturePath)"
+                alt="Profile Picture"
+                class="img-thumbnail mb-3 profile-pic"
+              />
+
+              <p><strong>Email:</strong> {{ req.email }}</p>
+              <p><strong>Phone:</strong> {{ req.phone }}</p>
+              <p><strong>Vehicle Type:</strong> {{ req.vehicleType }}</p>
+
+              <p>
+                <strong>License File:</strong>
+                <a [href]="getFileUrl(req.licenseFilePath)" target="_blank">View</a>
+              </p>
+              <p>
+                <strong>Vehicle Document:</strong>
+                <a [href]="getFileUrl(req.vehicleNumberFilePath)" target="_blank">View</a>
+              </p>
+              <p>
+                <strong>Govt ID Proof:</strong>
+                <a [href]="getFileUrl(req.idProofFilePath)" target="_blank">View</a>
+              </p>
+
+              <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-success btn-sm" (click)="approve(req.id)">
+                  Approve
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="reject(req.id)">
+                  Reject
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

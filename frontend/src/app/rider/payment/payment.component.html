@@ -1,0 +1,131 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Complete Your Payment</h2>
+    <a routerLink="/rider/book-ride" class="btn btn-outline-light btn-sm">
+      ⬅ Back
+    </a>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+      <h4 class="mb-4">Select Payment Method</h4>
+
+      <form (ngSubmit)="submitPayment()" #paymentForm="ngForm" novalidate>
+        <!-- Payment Method -->
+        <div class="mb-3">
+          <label for="paymentMethod" class="form-label">Payment Method</label>
+          <select
+            id="paymentMethod"
+            class="form-select"
+            [(ngModel)]="paymentMethod"
+            name="paymentMethod"
+            (change)="onPaymentMethodChange(paymentMethod)"
+            required
+          >
+            <option value="" disabled>-- Choose Method --</option>
+            <option value="debit">Debit Card</option>
+            <option value="credit">Credit Card</option>
+            <option value="netbanking">Net Banking</option>
+            <option value="upi">UPI</option>
+            <option value="cash">Cash</option>
+          </select>
+        </div>
+
+        <!-- Debit/Credit Card -->
+        <div *ngIf="paymentMethod === 'debit' || paymentMethod === 'credit'">
+          <div class="mb-3">
+            <label class="form-label">Card Number</label>
+            <input
+              type="text"
+              class="form-control"
+              maxlength="16"
+              [(ngModel)]="cardNumber"
+              name="cardNumber"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">CVV</label>
+            <input
+              type="password"
+              class="form-control"
+              maxlength="3"
+              [(ngModel)]="cvv"
+              name="cvv"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Expiry Date</label>
+            <input
+              type="month"
+              class="form-control"
+              [(ngModel)]="expiryDate"
+              name="expiryDate"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- UPI -->
+        <div *ngIf="paymentMethod === 'upi'">
+          <div class="mb-3">
+            <label class="form-label">UPI ID</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="example@upi"
+              [(ngModel)]="upiId"
+              name="upiId"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Net Banking -->
+        <div *ngIf="paymentMethod === 'netbanking'">
+          <div class="mb-3">
+            <label class="form-label">Bank Name</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="bankName"
+              name="bankName"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Account Number</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="accountNumber"
+              name="accountNumber"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center mt-4">
+          <button
+            type="submit"
+            class="btn btn-success"
+            [disabled]="paymentForm.invalid"
+          >
+            Pay & Book Ride
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

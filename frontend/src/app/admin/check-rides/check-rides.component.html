@@ -1,0 +1,59 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>All Rides</h2>
+    <button class="btn btn-outline-light btn-sm" (click)="goToDashboard()">
+      Back to Dashboard
+    </button>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+      <h4 class="mb-4 text-center">Ride Details</h4>
+
+      <!-- Loading spinner -->
+      <div *ngIf="loading" class="text-center my-4">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Loading rides...</p>
+      </div>
+
+      <!-- Table for rides -->
+      <table *ngIf="!loading && rides.length > 0" class="table table-bordered table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Driver</th>
+            <th>Pickup</th>
+            <th>Drop</th>
+            <th>Fare</th>
+            <th>Status</th>
+            <th>Ride End Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let ride of rides">
+            <td>{{ ride.id }}</td>
+            <td>{{ ride.customerName }}</td>
+            <td>{{ ride.driverEmail || '-' }}</td>
+            <td>{{ ride.pickupLocation }}</td>
+            <td>{{ ride.dropLocation }}</td>
+            <td>₹{{ ride.fare }}</td>
+            <td>{{ ride.status }}</td>
+            <td>{{ ride.rideTime | date:'short' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- No rides found -->
+      <div *ngIf="!loading && rides.length === 0" class="alert alert-info text-center mt-3">
+        No rides found.
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

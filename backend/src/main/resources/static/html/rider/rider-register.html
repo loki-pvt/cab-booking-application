@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rider Register</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .top-right {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .top-right a {
+            text-decoration: none;
+            padding: 10px 15px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .top-right a:hover {
+            background-color: #5a6268;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        form {
+            width: 100%;
+            max-width: 400px;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        input, button, label {
+            width: 100%;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #28a745;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        button:disabled {
+            background-color: #94d3a2;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            font-size: 16px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-right">
+    <a href="/html/index.html">Return to Main Page</a>
+</div>
+
+<h2>Rider Register</h2>
+
+<form id="riderRegisterForm">
+    <input type="text" name="name" placeholder="Name" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <input type="text" name="phone" placeholder="Phone" required>
+    <input type="text" name="address" placeholder="Address" required>
+    <input type="text" name="preferredPaymentMethod" placeholder="Payment Method" required>
+
+    <label for="emergencyContact1">Emergency Contact Email 1 (required):</label>
+    <input type="email" name="emergencyContact1" id="emergencyContact1" placeholder="example1@email.com" required>
+
+    <label for="emergencyContact2">Emergency Contact Email 2 (optional):</label>
+    <input type="email" name="emergencyContact2" id="emergencyContact2" placeholder="example2@email.com">
+
+    <button type="submit" id="registerBtn">Register</button>
+    <div class="loading" id="loadingMsg" style="display: none;">Registering rider...</div>
+</form>
+
+<script>
+    const form = document.getElementById("riderRegisterForm");
+    const registerBtn = document.getElementById("registerBtn");
+    const loadingMsg = document.getElementById("loadingMsg");
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        registerBtn.disabled = true;
+        loadingMsg.style.display = "block";
+
+        const data = new FormData(form);
+        const jsonData = Object.fromEntries(data.entries());
+
+        fetch("/auth/rider/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(jsonData)
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Registration failed.");
+            return res.json();
+        })
+        .then(() => {
+            alert("Rider registered successfully!");
+            localStorage.setItem("loggedInRiderEmail", data.get("email"));
+            window.location.href = "/html/rider/rider-login.html";
+        })
+        .catch(err => {
+            alert("Error: " + err.message);
+        })
+        .finally(() => {
+            registerBtn.disabled = false;
+            loadingMsg.style.display = "none";
+        });
+    });
+</script>
+
+</body>
+</html>

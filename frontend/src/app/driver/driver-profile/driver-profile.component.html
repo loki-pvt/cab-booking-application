@@ -1,0 +1,62 @@
+<!-- Header (same style as Earnings page) -->
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Driver Profile</h2>
+    <a routerLink="/driver-dashboard" class="btn btn-outline-light btn-sm">Dashboard</a>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="container mt-5">
+  <div class="card shadow-lg">
+    <div class="card-body">
+      <div class="text-center mb-4">
+        <!-- Profile Picture -->
+        <img *ngIf="photoUrl; else noPhoto" [src]="photoUrl" alt="Profile Picture"
+             class="img-thumbnail rounded-circle shadow-sm" style="max-width: 150px;" />
+        <ng-template #noPhoto>
+          <div class="text-muted">No Photo Available</div>
+        </ng-template>
+      </div>
+
+      <!-- Profile Info Table -->
+      <table class="table table-bordered table-striped text-center" *ngIf="profile">
+        <tbody>
+          <tr><th>Name</th><td>{{ profile.name }}</td></tr>
+          <tr><th>Email</th><td>{{ profile.email }}</td></tr>
+          <tr><th>Phone</th><td>{{ profile.phone }}</td></tr>
+          <tr><th>Vehicle Type</th><td>{{ profile.vehicleType }}</td></tr>
+          <tr><th>City</th><td>{{ profile.city || '-' }}</td></tr>
+          <tr><th>State</th><td>{{ profile.state || '-' }}</td></tr>
+          <tr><th>Pincode</th><td>{{ profile.pincode || '-' }}</td></tr>
+          <tr>
+            <th>License File</th>
+            <td>
+              <a *ngIf="licenseUrl; else noLicense" [href]="licenseUrl" target="_blank">View</a>
+              <ng-template #noLicense>-</ng-template>
+            </td>
+          </tr>
+          <tr>
+            <th>Vehicle Document</th>
+            <td>
+              <a *ngIf="vehicleUrl; else noVehicle" [href]="vehicleUrl" target="_blank">View</a>
+              <ng-template #noVehicle>-</ng-template>
+            </td>
+          </tr>
+          <tr>
+            <th>ID Proof</th>
+            <td>
+              <a *ngIf="idProofUrl; else noIdProof" [href]="idProofUrl" target="_blank">View</a>
+              <ng-template #noIdProof>-</ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Edit Button -->
+      <div class="d-grid gap-2 col-6 mx-auto mt-4">
+        <a routerLink="/driver/edit-profile" class="btn btn-primary btn-lg">Edit Your Details</a>
+      </div>
+    </div>
+  </div>
+</main>

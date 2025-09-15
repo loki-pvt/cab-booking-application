@@ -1,0 +1,36 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Rider Profile</h2>
+    <button class="btn btn-outline-light btn-sm" (click)="goToDashboard()">
+      Back to Dashboard
+    </button>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+      <h4 class="mb-4">Your Details</h4>
+      <table class="table table-bordered">
+        <tbody>
+          <tr><th scope="row">ID</th><td>{{ rider.id || '-' }}</td></tr>
+          <tr><th scope="row">Name</th><td>{{ rider.name || '-' }}</td></tr>
+          <tr><th scope="row">Email</th><td>{{ rider.email || '-' }}</td></tr>
+          <tr><th scope="row">Phone</th><td>{{ rider.phone || '-' }}</td></tr>
+          <tr><th scope="row">Emergency Contact 1</th><td>{{ rider.emergencyContact1 || '-' }}</td></tr>
+          <tr><th scope="row">Emergency Contact 2</th><td>{{ rider.emergencyContact2 || '-' }}</td></tr>
+        </tbody>
+      </table>
+
+      <div class="text-center mt-4">
+        <button class="btn btn-primary" (click)="goToEditProfile()">
+          Edit Your Details
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

@@ -1,0 +1,7 @@
+table th, table td {
+  vertical-align: middle;
+}
+
+.alert {
+  font-size: 14px;
+}

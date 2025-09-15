@@ -1,0 +1,69 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Driver Earnings Analytics</h2>
+    <button class="btn btn-outline-light btn-sm" routerLink="/admin-dashboard">
+      Back to Dashboard
+    </button>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+
+      <!-- Input Section -->
+      <div class="input-group mb-4">
+        <input
+          type="number"
+          [(ngModel)]="driverId"
+          class="form-control"
+          placeholder="Enter Driver ID"
+        />
+        <button class="btn btn-primary" (click)="loadAnalytics()">
+          Load Analytics
+        </button>
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Daily Earnings -->
+    <div class="card shadow-sm mb-4" *ngIf="dailyData">
+      <div class="card-body">
+        <h4 class="mb-3">Daily Earnings</h4>
+        <div class="chart-container">
+          <canvas id="dailyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Earnings -->
+    <div class="card shadow-sm mb-4" *ngIf="weeklyData">
+      <div class="card-body">
+        <h4 class="mb-3">Weekly Earnings</h4>
+        <div class="chart-container">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Earnings -->
+    <div class="card shadow-sm mb-4" *ngIf="monthlyData">
+      <div class="card-body">
+        <h4 class="mb-3">Monthly Earnings</h4>
+        <div class="chart-container">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

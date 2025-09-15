@@ -1,0 +1,52 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Rider Dashboard</h2>
+    <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow">
+    <div class="card-body">
+      
+      <!-- Welcome Section -->
+      <div class="welcome-section text-center mb-4">
+        <h4>Welcome, Rider!</h4>
+        <p><strong>Your Current Location:</strong></p>
+        <p id="locationDisplay" class="location-text">{{ locationDisplay || '-' }}</p>
+      </div>
+
+      <!-- Location Buttons -->
+      <div class="text-center mb-4">
+        <button class="btn btn-outline-primary me-2" (click)="detectLocationAutomatically()">
+          Detect Location Automatically
+        </button>
+        <button class="btn btn-outline-secondary" (click)="navigateTo('rider/enter-rider-location')">
+          Enter Location Manually
+        </button>
+      </div>
+
+      <!-- Notifications -->
+      <div class="mb-4">
+        <h5>Notifications</h5>
+        <div class="alert alert-info" role="alert">
+          {{ notificationMessage || 'No new notifications.' }}
+        </div>
+      </div>
+
+      <!-- Navigation Grid -->
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+        <a routerLink="/rider/book-ride" class="btn nav-btn btn-primary">Book a Ride</a>
+        <a routerLink="/rider/ride-history" class="btn nav-btn btn-secondary">Ride History</a>
+        <a routerLink="/rider/rider-profile" class="btn nav-btn btn-info text-white">Profile</a>
+        <a routerLink="/rider/feedback-rider" class="btn nav-btn btn-warning text-dark">Give Feedback</a>
+        <button class="btn nav-btn btn-danger" (click)="triggerPanic()">🚨 Panic Button</button>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

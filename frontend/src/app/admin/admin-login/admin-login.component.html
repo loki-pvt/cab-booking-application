@@ -1,0 +1,76 @@
+<header class="bg-dark text-white p-3">
+  <div class="container d-flex justify-content-between align-items-center">
+    <h2>Admin Login</h2>
+    <a routerLink="/" class="btn btn-outline-light btn-sm">
+      Return to Home
+    </a>
+  </div>
+</header>
+
+<main class="container mt-5">
+  <div class="card shadow mx-auto" style="max-width: 500px;">
+    <div class="card-body">
+      <h4 class="text-center mb-4">Login to Your Account</h4>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Email -->
+        <div class="mb-3">
+          <label for="email" class="form-label">Email address</label>
+          <input
+            type="email"
+            class="form-control"
+            id="email"
+            formControlName="email"
+            [ngClass]="{
+              'is-invalid': loginForm.get('email')?.invalid && loginForm.get('email')?.touched
+            }"
+            placeholder="Enter email"
+          />
+          <div class="invalid-feedback">
+            Please enter a valid email.
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            formControlName="password"
+            [ngClass]="{
+              'is-invalid': loginForm.get('password')?.invalid && loginForm.get('password')?.touched
+            }"
+            placeholder="Password"
+          />
+          <div class="invalid-feedback">
+            Password is required.
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="d-grid mb-3">
+          <button type="submit" class="btn btn-primary" [disabled]="loading">
+            Login
+          </button>
+          <div class="spinner-border text-primary mt-2 mx-auto" role="status" *ngIf="loading">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div *ngIf="errorMessage" class="text-center fw-bold mt-2 text-danger">
+          {{ errorMessage }}
+        </div>
+        <div *ngIf="successMessage" class="text-center fw-bold mt-2 text-success">
+          {{ successMessage }}
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center p-3 mt-5 bg-light">
+  <p>&copy; 2025 Cab Booking App</p>
+</footer>

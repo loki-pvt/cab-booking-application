@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h2 {
+            color: #2c3e50;
+        }
+        form {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        label {
+            margin-top: 12px;
+            display: block;
+            font-weight: bold;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+        button {
+            background-color: #27ae60;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #1e8449;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<a href="book-ride.html" style="position: absolute; top: 20px; right: 20px; background-color: #3498db; color: white; padding: 8px 12px; border-radius: 5px; text-decoration: none;">⬅ Back</a>
+
+<h2>Complete Your Payment</h2>
+
+<form id="paymentForm">
+    <label for="paymentMethod">Select Payment Method:</label>
+    <select id="paymentMethod" required>
+        <option value="">-- Choose Method --</option>
+        <option value="debit">Debit Card</option>
+        <option value="credit">Credit Card</option>
+        <option value="netbanking">Net Banking</option>
+        <option value="upi">UPI</option>
+        <option value="cash">Cash</option>
+    </select>
+
+    <!-- Debit/Credit Card -->
+    <div id="cardFields" class="hidden">
+        <label>Card Number:</label>
+        <input type="text" id="cardNumber" maxlength="16">
+
+        <label>CVV:</label>
+        <input type="password" id="cvv" maxlength="3">
+
+        <label>Expiry Date:</label>
+        <input type="month" id="expiryDate">
+    </div>
+
+    <!-- UPI -->
+    <div id="upiFields" class="hidden">
+        <label>UPI ID:</label>
+        <input type="text" id="upiId" placeholder="example@upi">
+    </div>
+
+    <!-- Net Banking -->
+    <div id="netBankingFields" class="hidden">
+        <label>Bank Name:</label>
+        <input type="text" id="bankName">
+
+        <label>Account Number:</label>
+        <input type="text" id="accountNumber">
+    </div>
+
+    <button type="submit">Pay & Book Ride</button>
+</form>
+
+<script>
+    const paymentMethod = document.getElementById("paymentMethod");
+    const cardFields = document.getElementById("cardFields");
+    const upiFields = document.getElementById("upiFields");
+    const netBankingFields = document.getElementById("netBankingFields");
+
+    paymentMethod.addEventListener("change", () => {
+        const method = paymentMethod.value;
+        cardFields.classList.add("hidden");
+        upiFields.classList.add("hidden");
+        netBankingFields.classList.add("hidden");
+
+        if (method === "debit" || method === "credit") {
+            cardFields.classList.remove("hidden");
+        } else if (method === "upi") {
+            upiFields.classList.remove("hidden");
+        } else if (method === "netbanking") {
+            netBankingFields.classList.remove("hidden");
+        }
+    });
+
+    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const ride = JSON.parse(localStorage.getItem("rideToPay"));
+        const method = paymentMethod.value;
+
+        if (!ride) {
+            alert("❌ Ride details not found.");
+            return;
+        }
+
+        const paymentDetails = {
+            paymentMethod: method
+        };
+
+        if (method === "debit" || method === "credit") {
+            paymentDetails.cardNumber = document.getElementById("cardNumber").value;
+            paymentDetails.cvv = document.getElementById("cvv").value;
+            paymentDetails.expiryDate = document.getElementById("expiryDate").value;
+        } else if (method === "upi") {
+            paymentDetails.upiId = document.getElementById("upiId").value;
+        } else if (method === "netbanking") {
+            paymentDetails.bankName = document.getElementById("bankName").value;
+            paymentDetails.accountNumber = document.getElementById("accountNumber").value;
+        }
+
+        const finalRequest = {
+            ...ride,
+            paymentMethod: method
+        };
+
+        try {
+            const res = await fetch("http://localhost:8080/ride-requests", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(finalRequest)
+            });
+
+            if (res.ok) {
+                alert("✅ Ride booked successfully!");
+                localStorage.removeItem("rideToPay");
+                window.location.href = "ride-request-success.html";
+            } else {
+                const errMsg = await res.text();
+                alert("🚫 Booking failed: " + errMsg);
+            }
+        } catch (err) {
+            console.error(err);
+            alert("❌ Network error.");
+        }
+    });
+</script>
+
+</body>
+</html>

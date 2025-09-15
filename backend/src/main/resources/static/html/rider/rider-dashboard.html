@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Rider Dashboard</title>
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+    />
+    <script>
+        const rider = JSON.parse(localStorage.getItem("loggedInRider"));
+
+        if (!rider || !rider.email) {
+            alert("Rider not logged in");
+            window.location.href = "/html/rider/rider-login.html";
+        }
+
+        window.onload = () => {
+            const savedLocation = JSON.parse(localStorage.getItem("riderLocation"));
+            if (savedLocation) {
+                let displayText = "";
+
+                if (savedLocation.address) {
+                    displayText = `${savedLocation.address}, ${savedLocation.city}, ${savedLocation.state} - ${savedLocation.pincode}`;
+                } else if (savedLocation.city && savedLocation.state && savedLocation.pincode) {
+                    displayText = `${savedLocation.city}, ${savedLocation.state} - ${savedLocation.pincode}`;
+                }
+
+                if (displayText) {
+                    document.getElementById("locationDisplay").innerText = displayText;
+                }
+            }
+
+            loadRideStatus(); // Load ride notifications
+        };
+
+        function logout() {
+            localStorage.clear();
+            alert("Logged out successfully");
+            window.location.href = "/html/index.html";
+        }
+
+        function detectLocationAutomatically() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    showPosition,
+                    showError,
+                    { enableHighAccuracy: true }
+                );
+            } else {
+                document.getElementById("locationDisplay").innerText =
+                    "Geolocation not supported by browser.";
+            }
+        }
+
+        function showPosition(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            const apiKey = "4cca5ca8d8b6498d9d088c9825365a28";
+
+            const apiURL = `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${apiKey}`;
+
+            fetch(apiURL)
+                .then((response) => response.json())
+                .then((data) => {
+                    if (data.results && data.results.length > 0) {
+                        const components = data.results[0].components;
+                        const city =
+                            components.city || components.town || components.village || "";
+                        const state = components.state || "";
+                        const pincode = components.postcode || "";
+
+                        const address = data.results[0].formatted;
+                        document.getElementById("locationDisplay").innerText = address;
+
+                        // Save in localStorage
+                        localStorage.setItem(
+                            "riderLocation",
+                            JSON.stringify({ city, state, pincode })
+                        );
+
+                        // Send to backend
+                        updateRiderLocation(city, state, pincode);
+                    } else {
+                        document.getElementById("locationDisplay").innerText =
+                            "Unable to detect address.";
+                    }
+                })
+                .catch((error) => {
+                    console.error(error);
+                    document.getElementById("locationDisplay").innerText =
+                        "Error fetching location.";
+                });
+        }
+
+        function updateRiderLocation(city, state, pincode) {
+            fetch(`http://localhost:8080/customers/${rider.id}/location`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ city, state, pincode }),
+            })
+                .then((response) => {
+                    if (response.ok) {
+                        console.log("Rider location updated successfully");
+                    } else {
+                        console.error("Failed to update rider location");
+                    }
+                })
+                .catch((error) =>
+                    console.error("Error updating rider location:", error)
+                );
+        }
+
+        function showError(error) {
+            let message = "";
+            switch (error.code) {
+                case error.PERMISSION_DENIED:
+                    message = "User denied the request for Geolocation.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    message = "Location information is unavailable.";
+                    break;
+                case error.TIMEOUT:
+                    message = "The request to get user location timed out.";
+                    break;
+                case error.UNKNOWN_ERROR:
+                    message = "An unknown error occurred.";
+                    break;
+            }
+            document.getElementById("locationDisplay").innerText = message;
+        }
+        
+        function triggerPanic() {
+            if (confirm("Are you sure you want to send an emergency alert?")) {
+                fetch(`http://localhost:8080/customers/${rider.id}/panic`, {
+                    method: "POST"
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert("Emergency alert sent to your emergency contacts.");
+                    } else {
+                        alert("Failed to send alert.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Panic alert error:", error);
+                    alert("Something went wrong while sending the alert.");
+                });
+            }
+        }
+
+        function loadRideStatus() {
+            fetch(`http://localhost:8080/ride-requests/customer/${rider.id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (Array.isArray(data) && data.length > 0) {
+                        // Get the latest ride request
+                        const latestRide = data.reduce((max, ride) => ride.id > max.id ? ride : max, data[0]);
+
+                        let message = "";
+                        switch (latestRide.status.toUpperCase()) {
+                            case "PENDING":
+                                message = "Your ride has been booked. Please wait for the driver to accept it.";
+                                break;
+                            case "ACCEPTED":
+                                message = "Your ride has been accepted by a driver. Get ready!";
+                                break;
+                            case "RIDE_STARTED":
+                                message = "Your ride has started. Enjoy your trip!";
+                                break;
+                            case "RIDE_ENDED":
+                                message = "Your ride has ended. Hope you had a good journey!";
+                                break;
+                            case "CANCELLED":
+                                message = "Your ride was cancelled. Please try booking again.";
+                                break;
+                            default:
+                                message = "No recent ride activity found.";
+                        }
+
+                        document.getElementById("notificationBox").innerText = message;
+                    } else {
+                        document.getElementById("notificationBox").innerText = "No ride requests found.";
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching ride status:", error);
+                    document.getElementById("notificationBox").innerText = "Unable to fetch ride status.";
+                });
+        }
+    </script>
+</head>
+
+<body>
+<div class="container mt-3 d-flex justify-content-end">
+    <button class="btn btn-danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="container mt-3">
+    <h2>Welcome, Rider!</h2>
+    <p><strong>Your Current Location:</strong></p>
+    <p id="locationDisplay" class="text-primary">
+        Click a button below to set location
+    </p>
+
+    <!-- Buttons -->
+    <div class="mb-3">
+        <button
+                class="btn btn-outline-primary"
+                onclick="detectLocationAutomatically()"
+        >
+            Detect Location Automatically
+        </button>
+        <a
+                href="enter-location.html"
+                class="btn btn-outline-secondary ms-2"
+        >
+            Enter Location Manually
+        </a>
+    </div>
+
+    <!-- Notifications -->
+    <div class="mt-4">
+        <h5>Notifications</h5>
+        <div id="notificationBox" class="alert alert-info" role="alert">
+            Loading your ride status...
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <a href="book-ride.html" class="btn btn-primary mt-3">Book a Ride</a>
+    <a href="ride-history.html" class="btn btn-secondary mt-3">Ride History</a>
+    <a href="ride-history.html" class="btn btn-dark mt-3">Previous Rides</a>
+    <a href="rider-profile.html" class="btn btn-info mt-3">Profile</a>
+    <a href="feedback.html" class="btn btn-warning mt-3">Give Feedback</a>
+    <button class="btn btn-danger mt-3" onclick="triggerPanic()">🚨 Panic Button</button>
+    
+</div>
+</body>
+</html>
